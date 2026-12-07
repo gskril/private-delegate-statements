@@ -1,2 +1,17 @@
 packages:
   - 'apps/*'
+
+overrides:
+  elliptic@<6.6.1: ^6.6.1
+  lodash@>=4.0.0 <4.18.1: 4.18.1
+  minimatch@>=9.0.0 <9.0.7: ^9.0.7
+  postcss@<8.5.23: ^8.5.23
+  underscore@<1.13.8: ^1.13.8
+  ws@>=8.0.0 <8.21.0: ^8.21.0
+
+# Keep optional native accelerators disabled; their JS fallbacks are available.
+allowBuilds:
+  bufferutil: false
+  keccak: false
+  secp256k1: false
+  utf-8-validate: false
