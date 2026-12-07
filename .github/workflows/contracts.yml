@@ -32,6 +32,6 @@ jobs:
           node -e 'const key = require("node:crypto").createECDH("secp256k1"); key.generateKeys(); console.log("DEPLOYER_KEY=0x" + key.getPrivateKey("hex").padStart(64, "0"))' >> "$GITHUB_ENV"
 
       - name: Run tests
-        run: pnpm test --filter contracts
+        run: pnpm --filter contracts run test
     env:
       ETHERSCAN_API_KEY: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
