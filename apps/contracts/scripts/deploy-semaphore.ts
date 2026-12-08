@@ -27,7 +27,7 @@ async function main() {
     [verifier.address],
     {
       libraries: {
-        'poseidon-solidity/PoseidonT3.sol:PoseidonT3': poseidon.address,
+        PoseidonT3: poseidon.address,
       },
     }
   )
@@ -50,7 +50,7 @@ async function main() {
         address: semaphore.address,
         constructorArgs: [verifier.address],
         libraries: {
-          'poseidon-solidity/PoseidonT3.sol:PoseidonT3': poseidon.address,
+          PoseidonT3: poseidon.address,
         },
         provider: 'etherscan',
       },

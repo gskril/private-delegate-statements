@@ -36,7 +36,7 @@ async function deploySemaphore() {
     [verifier.address],
     {
       libraries: {
-        'poseidon-solidity/PoseidonT3.sol:PoseidonT3': poseidon.address,
+        PoseidonT3: poseidon.address,
       },
     }
   )
