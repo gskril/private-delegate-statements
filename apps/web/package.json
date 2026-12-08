@@ -15,7 +15,7 @@
     "@radix-ui/react-select": "^2.2.2",
     "@radix-ui/react-slot": "^1.2.0",
     "@radix-ui/react-tabs": "^1.1.9",
-    "@rainbow-me/rainbowkit": "^2.2.2",
+    "@rainbow-me/rainbowkit": "^2.2.11",
     "@semaphore-protocol/group": "^4.9.2",
     "@semaphore-protocol/identity": "^4.9.2",
     "@semaphore-protocol/proof": "^4.9.2",
@@ -31,14 +31,14 @@
     "server-only": "^0.0.1",
     "tailwind-merge": "^2.6.0",
     "tailwindcss-animate": "^1.0.7",
-    "viem": "^2.22.10",
-    "wagmi": "^2.14.8"
+    "viem": "^2.58.10",
+    "wagmi": "^2.19.5"
   },
   "devDependencies": {
     "@types/node": "^22.10.7",
     "@types/react": "^19.0.7",
     "@types/react-dom": "^19.0.3",
-    "eslint": "^9.18.0",
+    "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.29",
     "postcss": "^8.5.33",
     "tailwindcss": "^3.4.17",
