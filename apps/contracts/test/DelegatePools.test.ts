@@ -3,7 +3,7 @@ import { Identity } from '@semaphore-protocol/identity'
 import { generateProof, verifyProof } from '@semaphore-protocol/proof'
 import { network } from 'hardhat'
 import assert from 'node:assert/strict'
-import { describe, it } from 'node:test'
+import { after, describe, it } from 'node:test'
 import {
   encodeAbiParameters,
   formatEther,
@@ -67,6 +67,15 @@ const deploy = async () => {
 }
 
 describe('Tests', function () {
+  after(async () => {
+    // snarkjs caches a bn128 curve backed by worker threads on globalThis.
+    // Hardhat runs node:test in-process, so terminate it or the run never exits.
+    const { curve_bn128 } = globalThis as {
+      curve_bn128?: { terminate: () => Promise<void> } | null
+    }
+    await curve_bn128?.terminate()
+  })
+
   it('should deploy semaphore and make sure it is working correctly', async function () {
     const { contract } = await loadFixture(deploy)
     assert.notEqual(await contract.read.semaphore(), zeroAddress)
