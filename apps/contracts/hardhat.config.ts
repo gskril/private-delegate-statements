@@ -51,6 +51,12 @@ export default defineConfig({
         },
       },
     ],
+    // Hardhat 3 only emits artifacts for npm contracts that are listed here.
+    npmFilesToBuild: [
+      '@semaphore-protocol/contracts/Semaphore.sol',
+      '@semaphore-protocol/contracts/base/SemaphoreVerifier.sol',
+      'poseidon-solidity/PoseidonT3.sol',
+    ],
   },
   verify: {
     etherscan: {
