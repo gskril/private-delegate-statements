@@ -1,11 +1,13 @@
-// npx hardhat run scripts/deploy.ts --network mainnet
+// pnpm hardhat run scripts/deploy.ts --network mainnet
+import { verifyContract } from '@nomicfoundation/hardhat-verify/verify'
 import hre from 'hardhat'
 import { encodeAbiParameters } from 'viem/utils'
 
-import { create2Deploy } from './lib/create2'
-import { getInitCode } from './lib/initcode'
+import { create2Deploy } from './lib/create2.js'
+import { getInitCode } from './lib/initcode.js'
 
 async function main() {
+  const { viem } = await hre.network.create()
   const contractName = 'DelegatePools'
 
   const constructorArguments = [
@@ -26,6 +28,7 @@ async function main() {
   console.log({ initCodeHash })
 
   const { address } = await create2Deploy({
+    viem,
     initCode,
     salt: '0xa54b46d68a4806c6511a77371b363097e1515fb18cc4dbc238abf3c20a99a2d8',
   })
@@ -35,7 +38,14 @@ async function main() {
   try {
     // Wait 30 seconds for block explorers to index the deployment
     await new Promise((resolve) => setTimeout(resolve, 30_000))
-    await hre.run('verify:verify', { address, constructorArguments })
+    await verifyContract(
+      {
+        address,
+        constructorArgs: [...constructorArguments],
+        provider: 'etherscan',
+      },
+      hre
+    )
   } catch (error) {
     console.error(error)
   }

@@ -7,7 +7,7 @@ import { AlertCircle, CheckCircle, Loader2 } from 'lucide-react'
 import type React from 'react'
 import { useState } from 'react'
 import { keccak256, toHex } from 'viem/utils'
-import { useAccount, useSignMessage } from 'wagmi'
+import { useConnection, useSignMessage } from 'wagmi'
 
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -20,7 +20,7 @@ import { cn, formatMinVotes } from '@/lib/utils'
 import { Alert, AlertDescription, AlertTitle } from './ui/alert'
 
 export default function StatementForm() {
-  const { address } = useAccount()
+  const { address } = useConnection()
   const sign = useSignMessage()
   const pools = usePools(address)
   const joinedPools = pools.data?.filter((pool) => pool.joined) ?? []
@@ -43,7 +43,7 @@ export default function StatementForm() {
     const minVotes = BigInt(pool)
 
     try {
-      const data = await sign.signMessageAsync({
+      const data = await sign.mutateAsync({
         message: 'Generate my private delegate identity',
       })
 

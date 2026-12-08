@@ -1,7 +1,8 @@
-import hre from 'hardhat'
-import { Hex, keccak256, parseAbi } from 'viem'
+import type { HardhatViemHelpers } from '@nomicfoundation/hardhat-viem/types'
+import { type Hex, keccak256, parseAbi } from 'viem'
 
 type Create2DeployProps = {
+  viem: HardhatViemHelpers
   initCode: Hex
   salt?: Hex
 }
@@ -17,11 +18,12 @@ const create2Factory = {
 } as const
 
 export async function create2Deploy({
+  viem,
   initCode,
   salt = '0x0000000000000000000000000000000000000000000000000000000000000000',
 }: Create2DeployProps) {
-  const publicClient = await hre.viem.getPublicClient()
-  const walletClients = await hre.viem.getWalletClients()
+  const publicClient = await viem.getPublicClient()
+  const walletClients = await viem.getWalletClients()
   const walletClient = walletClients[0]
 
   const expectedAddress = await publicClient.readContract({

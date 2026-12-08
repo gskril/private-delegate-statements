@@ -1,4 +1,3 @@
-import '@rainbow-me/rainbowkit/styles.css'
 import type { Metadata } from 'next'
 import { DM_Sans } from 'next/font/google'
 
