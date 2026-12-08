@@ -12,13 +12,7 @@ import {
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useState } from 'react'
 import { formatEther } from 'viem/utils'
-import {
-  useConnection,
-  useDisconnect,
-  useEnsAvatar,
-  useEnsName,
-  useSwitchChain,
-} from 'wagmi'
+import { useConnection, useDisconnect, useSwitchChain } from 'wagmi'
 import { mainnet } from 'wagmi/chains'
 
 import { useConnectModal } from '@/components/connect-modal'
@@ -39,6 +33,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { usePools } from '@/hooks/usePools'
 import { useVotingPower } from '@/hooks/useVotingPower'
+import { usePrimaryName } from '@/lib/ens'
 import { cn, formatMinVotes, truncateAddress } from '@/lib/utils'
 
 type Tab = 'create' | 'view'
@@ -63,11 +58,7 @@ function DashboardContent() {
     (searchParams.get('tab') as Tab) || 'create'
   )
 
-  const { data: ensName } = useEnsName({ address, chainId: mainnet.id })
-  const { data: ensAvatar } = useEnsAvatar({
-    name: ensName || undefined,
-    chainId: mainnet.id,
-  })
+  const { name: ensName, avatar: ensAvatar } = usePrimaryName(address)
   const isWrongNetwork = !!address && chainId !== mainnet.id
   const { data: votingPower } = useVotingPower({ address })
   const pools = usePools(address)
@@ -96,7 +87,7 @@ function DashboardContent() {
                         <div className="mb-4 flex items-center gap-3">
                           <div
                             className={cn(
-                              'flex h-12 w-12 items-center justify-center rounded-full bg-muted'
+                              'bg-muted flex h-12 w-12 items-center justify-center rounded-full'
                             )}
                             style={
                               ensAvatar
@@ -110,12 +101,12 @@ function DashboardContent() {
                             }
                           >
                             {!ensAvatar && (
-                              <Shield className="h-6 w-6 text-muted-foreground" />
+                              <Shield className="text-muted-foreground h-6 w-6" />
                             )}
                           </div>
                           <div>
                             <p className="font-medium">Anonymous Delegate</p>
-                            <p className="text-sm text-muted-foreground">
+                            <p className="text-muted-foreground text-sm">
                               Connected:{' '}
                               {ensName && ensName.length <= 16
                                 ? ensName
@@ -154,7 +145,7 @@ function DashboardContent() {
 
                         <div className="space-y-4">
                           <div>
-                            <p className="text-sm text-muted-foreground">
+                            <p className="text-muted-foreground text-sm">
                               Voting Power
                             </p>
                             <p className="font-medium">
@@ -207,7 +198,7 @@ function DashboardContent() {
                     className="flex items-center justify-between"
                   >
                     <div className="flex items-center gap-2">
-                      <div className="h-3 w-3 rounded-full bg-green"></div>
+                      <div className="bg-green h-3 w-3 rounded-full"></div>
                       <span>{formatMinVotes(pool.minVotes!)} Pool</span>
                     </div>
                     <MembersDialog pool={pool} />
