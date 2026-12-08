@@ -1,6 +1,6 @@
 # Web
 
-Next.js project for building a web app. Comes with [Wagmi](https://wagmi.sh/), [RainbowKit](https://www.rainbowkit.com/) and [Tailwind](https://tailwindcss.com/) already configured.
+Next.js project for building a web app. Comes with [Wagmi](https://wagmi.sh/), a small built-in wallet connect modal (`src/components/connect-modal.tsx`) and [Tailwind](https://tailwindcss.com/) already configured.
 
 ## Local Development
 

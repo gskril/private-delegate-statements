@@ -1,5 +1,5 @@
 import hre from 'hardhat'
-import { Hex } from 'viem'
+import type { Hex } from 'viem'
 import { encodePacked, keccak256 } from 'viem/utils'
 
 export async function getInitCode(name: string, encodedArgs: Hex) {

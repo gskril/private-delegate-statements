@@ -1,12 +1,15 @@
-// npx hardhat run scripts/deploy-semaphore.ts --network mainnet
+// pnpm hardhat run scripts/deploy-semaphore.ts --network mainnet
 // 3,726,654 gas for Verifier
 // 2,129,360 gas for Semaphore
 // Total: 5,856,014
 // 0.006 ETH to deploy at 1 gwei
+import { verifyContract } from '@nomicfoundation/hardhat-verify/verify'
 import hre from 'hardhat'
 
 async function main() {
-  const verifier = await hre.viem.deployContract(
+  const { viem } = await hre.network.create()
+
+  const verifier = await viem.deployContract(
     '@semaphore-protocol/contracts/base/SemaphoreVerifier.sol:SemaphoreVerifier',
     []
   )
@@ -14,12 +17,12 @@ async function main() {
   console.log(`Deployed verifier to ${verifier.address}`)
 
   // Already deployed by someone else on Mainnet and Sepolia
-  const poseidon = await hre.viem.getContractAt(
+  const poseidon = await viem.getContractAt(
     'poseidon-solidity/PoseidonT3.sol:PoseidonT3',
     '0x1eBB6ec9338Ccb73264153273E682cF76a285912'
   )
 
-  const semaphore = await hre.viem.deployContract(
+  const semaphore = await viem.deployContract(
     '@semaphore-protocol/contracts/Semaphore.sol:Semaphore',
     [verifier.address],
     {
@@ -36,19 +39,23 @@ async function main() {
     await new Promise((resolve) => setTimeout(resolve, 30_000))
 
     // Verify the Verifier contract
-    await hre.run('verify:verify', {
-      address: verifier.address,
-      constructorArguments: [],
-    })
+    await verifyContract(
+      { address: verifier.address, constructorArgs: [], provider: 'etherscan' },
+      hre
+    )
 
     // Verify the Semaphore contract
-    await hre.run('verify:verify', {
-      address: semaphore.address,
-      constructorArguments: [verifier.address],
-      libraries: {
-        'poseidon-solidity/PoseidonT3.sol:PoseidonT3': poseidon.address,
+    await verifyContract(
+      {
+        address: semaphore.address,
+        constructorArgs: [verifier.address],
+        libraries: {
+          'poseidon-solidity/PoseidonT3.sol:PoseidonT3': poseidon.address,
+        },
+        provider: 'etherscan',
       },
-    })
+      hre
+    )
   } catch (error) {
     console.error(error)
   }

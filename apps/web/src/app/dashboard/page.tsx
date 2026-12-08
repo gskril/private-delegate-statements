@@ -1,17 +1,33 @@
 'use client'
 
-import { useConnectModal } from '@rainbow-me/rainbowkit'
-import { Eye, Loader2, MessageSquare, Shield } from 'lucide-react'
+import {
+  AlertCircle,
+  Check,
+  Copy,
+  Eye,
+  Loader2,
+  MessageSquare,
+  Shield,
+} from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { Suspense, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { formatEther } from 'viem/utils'
-import { useAccount, useDisconnect, useEnsAvatar, useEnsName } from 'wagmi'
+import {
+  useConnection,
+  useDisconnect,
+  useEnsAvatar,
+  useEnsName,
+  useSwitchChain,
+} from 'wagmi'
+import { mainnet } from 'wagmi/chains'
 
+import { useConnectModal } from '@/components/connect-modal'
 import DashboardNav from '@/components/dashboard-nav'
 import { JoinPoolsDialog } from '@/components/join-pools-dialog'
 import { MembersDialog } from '@/components/members-dialog'
 import StatementFeed from '@/components/statement-feed'
 import StatementForm from '@/components/statement-form'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -36,8 +52,9 @@ export default function Dashboard() {
 }
 
 function DashboardContent() {
-  const { address } = useAccount()
-  const { disconnect } = useDisconnect()
+  const { address, chainId } = useConnection()
+  const disconnect = useDisconnect()
+  const switchChain = useSwitchChain()
   const { openConnectModal } = useConnectModal()
   const router = useRouter()
   const pathname = usePathname()
@@ -46,8 +63,12 @@ function DashboardContent() {
     (searchParams.get('tab') as Tab) || 'create'
   )
 
-  const { data: ensName } = useEnsName({ address })
-  const { data: ensAvatar } = useEnsAvatar({ name: ensName || undefined })
+  const { data: ensName } = useEnsName({ address, chainId: mainnet.id })
+  const { data: ensAvatar } = useEnsAvatar({
+    name: ensName || undefined,
+    chainId: mainnet.id,
+  })
+  const isWrongNetwork = !!address && chainId !== mainnet.id
   const { data: votingPower } = useVotingPower({ address })
   const pools = usePools(address)
 
@@ -103,6 +124,34 @@ function DashboardContent() {
                           </div>
                         </div>
 
+                        {isWrongNetwork && (
+                          <Alert variant="destructive" className="mb-4">
+                            <AlertCircle className="h-4 w-4" />
+                            <AlertTitle>Wrong network</AlertTitle>
+                            <AlertDescription className="space-y-2">
+                              <p>Switch your wallet to {mainnet.name}.</p>
+                              <Button
+                                size="sm"
+                                className="w-full"
+                                loading={switchChain.isPending}
+                                disabled={switchChain.isPending}
+                                onClick={() =>
+                                  switchChain.mutate({ chainId: mainnet.id })
+                                }
+                              >
+                                Switch to {mainnet.name}
+                              </Button>
+                              {switchChain.error && (
+                                <p className="text-xs">
+                                  {'shortMessage' in switchChain.error
+                                    ? switchChain.error.shortMessage
+                                    : switchChain.error.message}
+                                </p>
+                              )}
+                            </AlertDescription>
+                          </Alert>
+                        )}
+
                         <div className="space-y-4">
                           <div>
                             <p className="text-sm text-muted-foreground">
@@ -119,13 +168,16 @@ function DashboardContent() {
                             </p>
                           </div>
 
-                          <Button
-                            variant="outline"
-                            className="w-full"
-                            onClick={() => disconnect()}
-                          >
-                            Disconnect
-                          </Button>
+                          <div className="flex flex-col gap-2">
+                            <CopyAddressButton address={address} />
+                            <Button
+                              variant="outline"
+                              className="w-full"
+                              onClick={() => disconnect.mutate()}
+                            >
+                              Disconnect
+                            </Button>
+                          </div>
                         </div>
                       </>
                     )
@@ -223,5 +275,29 @@ function DashboardContent() {
         </div>
       </main>
     </div>
+  )
+}
+
+function CopyAddressButton({ address }: { address: string }) {
+  const [copied, setCopied] = useState(false)
+
+  useEffect(() => {
+    if (!copied) return
+    const timeout = setTimeout(() => setCopied(false), 1500)
+    return () => clearTimeout(timeout)
+  }, [copied])
+
+  return (
+    <Button
+      variant="outline"
+      className="w-full"
+      onClick={async () => {
+        await navigator.clipboard.writeText(address)
+        setCopied(true)
+      }}
+    >
+      {copied ? <Check /> : <Copy />}
+      {copied ? 'Copied' : 'Copy Address'}
+    </Button>
   )
 }

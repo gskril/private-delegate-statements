@@ -4,7 +4,7 @@ import { Identity } from '@semaphore-protocol/identity'
 import { AlertCircle } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import {
-  useAccount,
+  useConnection,
   useSignMessage,
   useWaitForTransactionReceipt,
   useWriteContract,
@@ -31,7 +31,7 @@ type Props = {
 }
 
 export function JoinPoolsDialog({ disabled }: Props) {
-  const { address } = useAccount()
+  const { address } = useConnection()
   const pools = usePools(address)
   const [identityCommitment, setIdentityCommitment] = useState<bigint>()
 
@@ -115,7 +115,7 @@ export function JoinPoolsDialog({ disabled }: Props) {
           <Button
             disabled={!!sign.data}
             onClick={() => {
-              sign.signMessage({
+              sign.mutate({
                 message: 'Generate my private delegate identity',
               })
             }}
@@ -131,7 +131,7 @@ export function JoinPoolsDialog({ disabled }: Props) {
                 return
               }
 
-              tx.writeContract({
+              tx.mutate({
                 address: delegatePoolsAddress,
                 abi: delegatePoolsAbi,
                 functionName:
