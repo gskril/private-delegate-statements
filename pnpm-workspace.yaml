@@ -5,6 +5,7 @@ overrides:
   postcss@<8.5.23: ^8.5.23
   underscore@<1.13.8: ^1.13.8
   ws@>=8.0.0 <8.23.0: ^8.23.0
+  '@reown/appkit-wallet>zod': ^4.6.7
 
 # Keep optional native accelerators disabled; their JS fallbacks are available.
 # esbuild's postinstall only re-checks its platform binary, which is installed
